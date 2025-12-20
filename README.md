@@ -1,10 +1,10 @@
-# Convolver
+# convolver
 
-Convolver 是一个通用的图像卷积命令行工具。基于 Rayon 并行加速，充分利用多核 CPU。
+convolver 是一个通用的图像卷积命令行工具。基于 rayon 并行加速，充分利用多核 CPU。
 
 ## 安装
 
-首先安装 Rust 和 Cargo。
+首先安装 `rust nightly`。
 
 ```sh
 git clone https://github.com/KaiHuaDou/convolver.git --depth 1

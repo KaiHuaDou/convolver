@@ -4,7 +4,7 @@ use palette::IntoColor;
 use png;
 use std::any::TypeId;
 use std::fs;
-use std::io;
+use std::io::{self, BufReader};
 
 impl<T> Matrix<T>
 where
@@ -50,35 +50,43 @@ where
 impl Matrix<Rgba> {
     pub fn _read_png(filename: &str) -> io::Result<Self> {
         let file = fs::File::open(filename)?;
-        let mut decoder = png::Decoder::new(file);
-        decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::STRIP_16);
-        let mut reader = decoder.read_info().map_err(|e| {
-            io::Error::new(io::ErrorKind::Other, format!("Failed to read PNG info: {}", e))
-        })?;
-        let info = reader.info();
+        let mut reader = png::Decoder::new(BufReader::new(file)).read_info()?;
 
+        let info = reader.info();
         if info.color_type != png::ColorType::Rgba || info.bit_depth != png::BitDepth::Eight {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,
-                "PNG format must be RGBA with 8-bit depth",
+                format!(
+                    "Unsupported PNG format: expected RGBA8, got {:?} with {:?} depth",
+                    info.color_type, info.bit_depth
+                ),
             ));
         }
 
         let width = info.width as usize;
         let height = info.height as usize;
+        let buffer_size = width * height * 4;
 
-        let mut buffer = vec![0; reader.output_buffer_size()];
-        let frame_info = reader.next_frame(&mut buffer).map_err(|e| {
-            io::Error::new(io::ErrorKind::Other, format!("Failed to read PNG frame: {}", e))
-        })?;
-        let data_bytes = &buffer[..frame_info.buffer_size()];
+        let mut buffer = vec![0; buffer_size];
+        reader.next_frame(&mut buffer)?;
 
-        let data = data_bytes
+        let data: Vec<_> = buffer
             .chunks_exact(4)
-            .map(|chunk| [Rgba(chunk[0]), Rgba(chunk[1]), Rgba(chunk[2]), Rgba(chunk[3])])
+            .map(|chunk| {
+                [
+                    Rgba(chunk[0]),
+                    Rgba(chunk[1]),
+                    Rgba(chunk[2]),
+                    Rgba(chunk[3]),
+                ]
+            })
             .collect();
 
-        Ok(Matrix { rows: height, cols: width, data: data })
+        Ok(Matrix {
+            rows: height,
+            cols: width,
+            data,
+        })
     }
 
     pub fn _write_png(&self, filename: &str) -> io::Result<()> {
@@ -117,7 +125,11 @@ impl Matrix<Hsla> {
                 ]
             })
             .collect();
-        Ok(Matrix { rows: matrixu8.rows, cols: matrixu8.cols, data: dataf32 })
+        Ok(Matrix {
+            rows: matrixu8.rows,
+            cols: matrixu8.cols,
+            data: dataf32,
+        })
     }
 
     pub fn _write_png(&self, filename: &str) -> io::Result<()> {
@@ -135,7 +147,11 @@ impl Matrix<Hsla> {
                 ]
             })
             .collect();
-        let matrix_rgba = Matrix::<Rgba> { rows: self.rows, cols: self.cols, data: datau8 };
+        let matrix_rgba = Matrix::<Rgba> {
+            rows: self.rows,
+            cols: self.cols,
+            data: datau8,
+        };
         matrix_rgba._write_png(filename)?;
         Ok(())
     }
@@ -155,10 +171,19 @@ impl Matrix<Luva> {
                     x[3].0 as f32 / 255.0,
                 )
                 .into_color();
-                [Luva(color.l), Luva(color.u), Luva(color.v), Luva(color.alpha)]
+                [
+                    Luva(color.l),
+                    Luva(color.u),
+                    Luva(color.v),
+                    Luva(color.alpha),
+                ]
             })
             .collect();
-        Ok(Matrix { rows: matrix_rgba.rows, cols: matrix_rgba.cols, data: dataf32 })
+        Ok(Matrix {
+            rows: matrix_rgba.rows,
+            cols: matrix_rgba.cols,
+            data: dataf32,
+        })
     }
 
     pub fn _write_png(&self, filename: &str) -> io::Result<()> {
@@ -176,7 +201,11 @@ impl Matrix<Luva> {
                 ]
             })
             .collect();
-        let matrix_rgba = Matrix::<Rgba> { rows: self.rows, cols: self.cols, data: datau8 };
+        let matrix_rgba = Matrix::<Rgba> {
+            rows: self.rows,
+            cols: self.cols,
+            data: datau8,
+        };
         matrix_rgba._write_png(filename)?;
         Ok(())
     }

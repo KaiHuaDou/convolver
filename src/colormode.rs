@@ -2,11 +2,13 @@ use std::cmp::{PartialEq, PartialOrd};
 use std::fmt::*;
 use std::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Rem, RemAssign, Sub, SubAssign};
 
-pub trait ColorValue = Copy
+pub trait ColorValue = Display + Debug
+    + Copy
     + Clone
     + Sync
     + Send
     + PartialOrd
+    + PartialEq
     + Add<Output = Self>
     + AddAssign
     + Sub<Output = Self>
@@ -21,7 +23,7 @@ pub trait ColorValue = Copy
     + Clamp;
 
 pub trait Clamp {
-    fn clamp(&self, channel: u8) -> Self;
+    fn dclamp(&self, channel: u8) -> Self;
 }
 
 macro_rules! impl_newtype {
@@ -31,7 +33,7 @@ macro_rules! impl_newtype {
 
         impl Clamp for $type_name {
             #[inline]
-            fn clamp(&self, channel: u8) -> $type_name {
+            fn dclamp(&self, channel: u8) -> $type_name {
                 match channel {
                     0 => $type_name(self.0.min($max0).max($min0)),
                     1 => $type_name(self.0.min($max1).max($min1)),

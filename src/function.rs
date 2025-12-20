@@ -95,8 +95,8 @@ where
                 if parts.len() < 4 {
                     return Err("Invalid bilateral function format".into());
                 }
-                let spatial = parts[2].parse::<f32>().unwrap_or(1.0);
-                let range = parts[3].parse::<f32>().unwrap_or(1.0);
+                let spatial = parts.get(2).and_then(|v| v.parse::<f32>().ok()).unwrap_or(1.0);
+                let range = parts.get(3).and_then(|v| v.parse::<f32>().ok()).unwrap_or(1.0);
                 let mut spatial_kernel = Self::generate_spatial_kernel(size, spatial);
                 spatial_kernel.push(range);
                 Ok(Function::Param(size, Arc::new(|n, i| n.bilateral_filter(&i)), spatial_kernel))
@@ -105,8 +105,8 @@ where
                 if parts.len() < 4 {
                     return Err("Invalid motion function format".into());
                 }
-                let l = parts[2].parse::<f32>().unwrap_or(1.0);
-                let theta = parts[3].parse::<f32>().unwrap_or(0.0);
+                let l = parts.get(2).and_then(|v| v.parse::<f32>().ok()).unwrap_or(1.0);
+                let theta = parts.get(3).and_then(|v| v.parse::<f32>().ok()).unwrap_or(0.0);
                 Function::motion_blur_function(size, l, theta)
                     .map_err(|e| format!("Failed to create motion blur function: {}", e))
             }
@@ -114,7 +114,7 @@ where
                 if parts.len() < 4 {
                     return Err("Invalid gauss function format".into());
                 }
-                let sigma = parts[3].parse::<f32>().unwrap_or(1.0);
+                let sigma = parts.get(3).and_then(|v| v.parse::<f32>().ok()).unwrap_or(1.0);
                 match parts[2] {
                     "blur" => Function::gauss_blur_function(size, sigma)
                         .map_err(|e| format!("Failed to create gauss blur function: {}", e)),
@@ -127,8 +127,8 @@ where
                 if parts.len() < 5 {
                     return Err("Invalid DoG function format".into());
                 }
-                let sigma1 = parts[2].parse::<f32>().unwrap_or(1.0);
-                let sigma2 = parts[3].parse::<f32>().unwrap_or(1.0);
+                let sigma1 = parts.get(2).and_then(|v| v.parse::<f32>().ok()).unwrap_or(1.0);
+                let sigma2 = parts.get(3).and_then(|v| v.parse::<f32>().ok()).unwrap_or(1.0);
                 let p = parts[4].parse::<f32>().unwrap_or(1.0);
                 Function::generate_dog_kernel(size, sigma1, sigma2, p)
                     .map_err(|e| format!("Failed to creat DoG function: {}", e))

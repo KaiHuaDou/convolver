@@ -1,10 +1,13 @@
 #![allow(dead_code)]
 #![feature(trait_alias)]
 
-use mimalloc::MiMalloc;
+#[cfg(not(target_family = "wasm"))]
+fn load_mimalloc() {
+    use mimalloc::MiMalloc;
 
-#[global_allocator]
-static GLOBAL: MiMalloc = MiMalloc;
+    #[global_allocator]
+    static GLOBAL: MiMalloc = MiMalloc;
+}
 
 mod add;
 mod colormode;
