@@ -5,8 +5,8 @@ use std::collections::HashMap;
 use std::str::FromStr;
 use std::sync::Arc;
 
-type KernelClosure<T> = Arc<dyn Fn(Neighbors<T>) -> [T; 4] + Sync + Send + 'static>;
-type KernelParamClosure<T> = Arc<dyn Fn(Neighbors<T>, &Vec<f32>) -> [T; 4] + Sync + Send + 'static>;
+type KernelClosure<T> = Arc<dyn Fn(Neighbors<T>) -> [T; 3] + Sync + Send + 'static>;
+type KernelParamClosure<T> = Arc<dyn Fn(Neighbors<T>, &Vec<f32>) -> [T; 3] + Sync + Send + 'static>;
 
 #[derive(Clone)]
 pub enum Function<T>
@@ -102,7 +102,7 @@ where
                 Ok(Function::Param(size, Arc::new(|n, i| n.bilateral_filter(&i)), spatial_kernel))
             }
             "motion" => {
-                if parts.len() < 4 {
+                if parts.len() < 2 {
                     return Err("Invalid motion function format".into());
                 }
                 let l = parts.get(2).and_then(|v| v.parse::<f32>().ok()).unwrap_or(1.0);
@@ -111,7 +111,7 @@ where
                     .map_err(|e| format!("Failed to create motion blur function: {}", e))
             }
             "gauss" => {
-                if parts.len() < 4 {
+                if parts.len() < 3 {
                     return Err("Invalid gauss function format".into());
                 }
                 let sigma = parts.get(3).and_then(|v| v.parse::<f32>().ok()).unwrap_or(1.0);
@@ -157,7 +157,7 @@ where
     T: ColorValue,
 {
     #[inline]
-    pub fn calculate(&self, input: Neighbors<T>) -> [T; 4] {
+    pub fn calculate(&self, input: Neighbors<T>) -> [T; 3] {
         match self {
             Self::Constant(_, f) => f(input),
             Self::Param(_, f, x) => f(input, x),

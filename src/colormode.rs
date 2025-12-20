@@ -2,7 +2,8 @@ use std::cmp::{PartialEq, PartialOrd};
 use std::fmt::*;
 use std::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Rem, RemAssign, Sub, SubAssign};
 
-pub trait ColorValue = Display + Debug
+pub trait ColorValue = Display
+    + Debug
     + Copy
     + Clone
     + Sync
@@ -160,6 +161,6 @@ macro_rules! impl_newtype {
     };
 }
 
-impl_newtype!(Rgba, u8, 255u8, 255u8, 255u8, 0u8, 0u8, 0u8);
-impl_newtype!(Hsla, f32, 180.0f32, 1.0f32, 1.0f32, -180.0f32, 0.0f32, 0.0f32);
-impl_newtype!(Luva, f32, 100.0f32, 176.0f32, 108.0f32, 0.0f32, -84.0f32, -135.0f32);
+impl_newtype!(Rgb, u8, 255u8, 255u8, 255u8, 0u8, 0u8, 0u8);
+impl_newtype!(Hsl, f32, 180.0f32, 1.0f32, 1.0f32, -180.0f32, 0.0f32, 0.0f32);
+impl_newtype!(Luv, f32, 100.0f32, 176.0f32, 108.0f32, 0.0f32, -84.0f32, -135.0f32);

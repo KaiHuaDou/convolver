@@ -15,12 +15,12 @@ cargo run --release
 ## 使用方法
 
 > [!NOTE]
-> 输入和输出必须是 RGBA 模式的 PNG，可以使用 `python convert.py` 进行转换。
+> 输入和输出必须是 RGB 模式的 PNG，可以使用 `python convert.py` 进行转换。
 
 ### 图像卷积
 
 ```sh
-convolver <MODE[rgba/hsla/luva]> \
+convolver <MODE[rgb/hsl/luv]> \
     <输入图片[input.png]> \
     <输出图片[output.png]> \
     -f <卷积方法[3-none]> \
@@ -29,7 +29,7 @@ convolver <MODE[rgba/hsla/luva]> \
 ```
 
 > [!NOTE]
-> 在部分情况下，luva 模式会产生极为突出的效果。
+> 在部分情况下，luv 模式会产生极为突出的效果。
 
 ### 支持的卷积方法
 

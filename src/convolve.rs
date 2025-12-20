@@ -12,7 +12,7 @@ use std::time::Instant;
 #[command(version)]
 #[command(about = "A general image convolver", long_about = None)]
 struct ConvolveCli {
-    #[arg(default_value_t = String::from("rgba"))]
+    #[arg(default_value_t = String::from("rgb"))]
     mode: String,
     #[arg(default_value_t = String::from("input.png"))]
     input: String,
@@ -60,7 +60,7 @@ where
     T: ColorValue + 'static,
 {
     pub fn convolve(&mut self, kernel: &Function<T>) {
-        let mut result = vec![[T::from(0u8); 4]; self.rows * self.cols];
+        let mut result = vec![[T::from(0u8); 3]; self.rows * self.cols];
         let size = kernel.size();
         let iter: isize = (size as isize - 1) / 2;
         let area: usize = size * size;
@@ -70,7 +70,7 @@ where
             let row = (index / self.cols) as isize;
             let col = (index % self.cols) as isize;
 
-            let mut neighbors = vec![[T::from(0u8); 4]; area];
+            let mut neighbors = vec![[T::from(0u8); 3]; area];
             for drow in -iter..=iter {
                 for dcol in -iter..=iter {
                     let crow = (row + drow).clamp(0, self.rows as isize - 1);

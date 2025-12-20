@@ -6,5 +6,5 @@ try:
 except:
     image = Image.open('input.jpg')
 
-result = image.convert('RGBA')
+result = image.convert('RGB')
 result.save('input.png', progressive=False)

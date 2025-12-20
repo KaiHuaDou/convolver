@@ -23,15 +23,15 @@ struct AddCli {
 pub fn add_cli() {
     let cli = AddCli::parse();
 
-    let a = Matrix::<Rgba>::_read_png(&cli.input1).unwrap_or_else(|e| {
+    let a = Matrix::<Rgb>::_read_png(&cli.input1).unwrap_or_else(|e| {
         eprintln!("Read PNG 1 occurs error: {}", e);
         exit(1);
     });
-    let b = Matrix::<Rgba>::_read_png(&cli.input2).unwrap_or_else(|e| {
+    let b = Matrix::<Rgb>::_read_png(&cli.input2).unwrap_or_else(|e| {
         eprintln!("Read PNG 2 occurs error: {}", e);
         exit(1);
     });
-    let matrix = Matrix::<Rgba>::add(a, b, cli.migrate).unwrap_or_else(|e| {
+    let matrix = Matrix::<Rgb>::add(a, b, cli.migrate).unwrap_or_else(|e| {
         eprintln!("Add matrix occurs error: {}", e);
         exit(1);
     });
@@ -48,8 +48,8 @@ where
         }
         let mut result = Matrix::<T>::new(a.rows, a.cols);
         result.data.par_iter_mut().enumerate().for_each(|(index, value)| {
-            let mut r = [T::from(0u8); 4];
-            for i in 0..4 {
+            let mut r = [T::from(0u8); 3];
+            for i in 0..3 {
                 let x: f32 = a.data[index][i].into();
                 let y: f32 = b.data[index][i].into();
                 r[i] = T::from(((x + y) / if migrate { 2.0 } else { 1.0 }).clamp(0.0, 255.0));
